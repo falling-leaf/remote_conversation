@@ -1,0 +1,49 @@
+name: Build and Deploy to gh-pages
+
+# 定时拉取最新数据（其他主机 push 的 data/*.json）并重新生成、部署站点。
+# schedule 触发时 checkout 即拉取远端最新提交，无需额外拉取逻辑。
+on:
+  schedule:
+    - cron: "*/30 * * * *" # 每 30 分钟拉取一次，可按需调整
+  push:
+    branches: [master, main]
+  workflow_dispatch: # 支持手动触发
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # 推送 gh-pages 分支需要
+    steps:
+      - name: Checkout（拉取最新数据）
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name || 'master' }}
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate pages from data
+        run: python generate.py
+
+      - name: Build site
+        run: mkdocs build --strict
+
+      - name: Deploy to gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
+          publish_branch: gh-pages
+          keep_files: false
+          full_commit_message: "deploy: MkDocs site from ${{ github.sha }}"

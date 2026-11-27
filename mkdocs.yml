@@ -1,0 +1,35 @@
+site_name: 对话记录
+site_description: 对话文字流展示站点
+# 部署到 GitHub Pages 后按实际地址修改，例如：
+# site_url: https://<username>.github.io/<repo>/
+
+theme:
+  name: material
+  language: zh
+  features:
+    - navigation.top
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: 切换至深色模式
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: 切换至浅色模式
+
+extra_css:
+  - css/chat.css
+
+markdown_extensions:
+  - attr_list
+
+nav:
+  - 对话记录: index.md
